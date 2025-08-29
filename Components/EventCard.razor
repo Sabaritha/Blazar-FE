@@ -1,0 +1,76 @@
+@using EventEase.Models
+@using Microsoft.AspNetCore.Components.Forms
+
+@inject NavigationManager Navigation
+@inject SessionService SessionService
+
+<div class="card m-2 p-3 shadow-sm">
+    @if (isEditing) {
+        <EditForm Model="Event" OnValidSubmit="SaveChanges" OnInvalidSubmit="RestoreOriginalValues">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <InputText @bind-Value="Event.Name" class="form-control mb-2" />
+            <InputDate @bind-Value="Event.Date" class="form-control mb-2" />
+            <InputText @bind-Value="Event.Location" class="form-control mb-2" />
+
+            <button type="submit" class="btn btn-success btn-sm">Save</button>
+            <button type="button" @onclick="CancelEdit" class="btn btn-secondary btn-sm ms-2">Cancel</button>
+        </EditForm>
+    }
+    else {
+        @if (SessionService.IsRegistered(Event.Id))
+        {
+            <div class="alert alert-success" role="alert">
+                You are registered for this event!
+            </div>
+        }
+        <h4>@Event.Name</h4>
+        <p><strong>Date:</strong> @Event.Date.ToString("MMMM dd, yyyy")</p>
+        <p><strong>Location:</strong> @Event.Location</p>
+        
+        <button class="btn btn-primary btn-sm" @onclick="GoToDetails">View Details</button>
+        <button class="btn btn-secondary btn-sm" @onclick="EnableEdit">Edit</button>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public Event Event { get; set; }
+    private Event backupEvent;
+    private bool isEditing = false;
+
+    private void EnableEdit()
+    {
+        // Create a deep copy of the original event
+        backupEvent = new Event
+        {
+            Name = Event.Name,
+            Location = Event.Location,
+            Date = Event.Date
+        };
+        isEditing = true;
+    }
+    private void SaveChanges()
+    {
+        isEditing = false;
+    }
+
+    private void RestoreOriginalValues()
+    {
+        Event.Name = backupEvent.Name;
+        Event.Location = backupEvent.Location;
+        Event.Date = backupEvent.Date;
+    }
+
+    private void CancelEdit()
+    {
+        RestoreOriginalValues();
+        isEditing = false;
+    }
+
+    private void GoToDetails()
+    {
+        Navigation.NavigateTo($"/event-details/{Event.Id}");
+    }
+}

@@ -1,0 +1,39 @@
+﻿@page "/"
+@using EventEase.Models
+@using EventEase.Components
+@inject EventService EventService
+@inject NavigationManager Navigation
+
+<PageTitle>Home</PageTitle>
+
+<h1>Upcomming Events</h1>
+<button class="btn btn-primary mb-3" @onclick="NavToAttendance">View attendence summary</button>
+
+@if (events.Count == 0)
+{
+    <p>Loading events...</p>
+}
+else
+{
+    @foreach (var ev in events)
+    {
+        <EventCard Event="ev" />
+    }
+}
+
+@code {
+    private List<Event> events = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await foreach (var ev in EventService.StreamEventsAsync())
+        {
+            events.Add(ev);
+            StateHasChanged(); // UI updates per item
+        }
+    }
+    private void NavToAttendance()
+    {
+        Navigation.NavigateTo("/attendance");
+    }
+}

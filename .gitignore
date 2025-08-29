@@ -1,0 +1,47 @@
+# Build results
+bin/
+obj/
+wwwroot/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Visual Studio Code
+.vscode/
+
+# Rider
+.idea/
+
+# ASP.NET Core secrets
+secrets.json
+
+# Node modules (if using npm or yarn)
+node_modules/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# Publish output
+publish/
+dist/
+
+# Dependency files
+packages/
+*.nupkg
+
+# Environment files
+.env
+
+# Auto-generated files
+Generated/
+
+# Blazor cache
+__pycache__/
+*.db

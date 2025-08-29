@@ -1,0 +1,71 @@
+@page "/attendance"
+
+@using EventEase.Models
+@inject AttendanceService AttendanceService
+@inject EventService EventService
+@inject NavigationManager Navigation
+
+<PageTitle>Attendance Summary</PageTitle>
+
+<h3>Attendance Summary</h3>
+
+@if (groupedAttendance == null)
+{
+    <p>Loading attendance records...</p>
+}
+else if (groupedAttendance.Count == 0)
+{
+    <p>No attendance records found.</p>
+}
+else
+{
+    @foreach (var kvp in groupedAttendance)
+    {
+        var eventId = kvp.Key;
+        var attendees = kvp.Value;
+        var eventInfo = EventService.GetEventById(eventId);
+
+        <h4>@eventInfo.Name</h4>
+
+        @if (attendees.Count == 0)
+        {
+            <p>No attendees registered.</p>
+        }
+        else
+        {
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var attendee in attendees)
+                    {
+                        <tr>
+                            <td>@attendee.Name</td>
+                            <td>@attendee.Email</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+}
+
+<button class="btn btn-primary mt-3" @onclick="GoToHome">Back to Events</button>
+
+@code {
+    private Dictionary<int, List<RegistrationModel>> groupedAttendance;
+
+    protected override async Task OnInitializedAsync()
+    {
+        groupedAttendance = AttendanceService.GetAllGroupedAttendance();
+    }
+
+    private void GoToHome()
+    {
+        Navigation.NavigateTo("/");
+    }
+}
